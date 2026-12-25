@@ -1,0 +1,15 @@
+import("//build/ohos.gni")
+import("device.gni")
+
+group("opi5plus_group") {
+  deps = [
+    "bluetooth:libbt_vendor",
+    "camera/vdi_impl/v4l2:camera_board_vdi_impl",
+    "cfg:init_configs",
+    "distributedhardware:distributedhardware",
+    "firmware:opi5p_firmware",
+    "kernel:kernel",
+    "net:opi5p_net_tune",
+    "updater:updater_files",
+  ]
+}

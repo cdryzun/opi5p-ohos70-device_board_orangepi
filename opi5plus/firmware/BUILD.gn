@@ -1,0 +1,62 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("rtl8125b_2_fw") {
+  source = "rtl_nic/rtl8125b-2.fw"
+  output = "rtl8125b-2.fw"
+  part_name = "device_opi5plus"
+  subsystem_name = "device_opi5plus"
+  install_images = [
+    ramdisk_base_dir,
+    system_base_dir,
+  ]
+  module_install_dir = "lib/firmware/rtl_nic"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("wireless_regulatory_db") {
+  source = "regulatory.db"
+  output = "regulatory.db"
+  part_name = "device_opi5plus"
+  subsystem_name = "device_opi5plus"
+  install_images = [
+    ramdisk_base_dir,
+    system_base_dir,
+  ]
+  module_install_dir = "lib/firmware"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("wireless_regulatory_db_p7s") {
+  source = "regulatory.db.p7s"
+  output = "regulatory.db.p7s"
+  part_name = "device_opi5plus"
+  subsystem_name = "device_opi5plus"
+  install_images = [
+    ramdisk_base_dir,
+    system_base_dir,
+  ]
+  module_install_dir = "lib/firmware"
+  install_enable = true
+}
+
+ohos_prebuilt_etc("rtw8852b_fw_1_bin") {
+  source = "rtw8852b_fw-1.bin"
+  output = "rtw8852b_fw-1.bin"
+  part_name = "device_opi5plus"
+  subsystem_name = "device_opi5plus"
+  install_images = [
+    ramdisk_base_dir,
+    system_base_dir,
+  ]
+  module_install_dir = "lib/firmware/rtw89"
+  install_enable = true
+}
+
+group("opi5p_firmware") {
+  deps = [
+    ":rtl8125b_2_fw",
+    ":rtw8852b_fw_1_bin",
+    ":wireless_regulatory_db",
+    ":wireless_regulatory_db_p7s",
+  ]
+}

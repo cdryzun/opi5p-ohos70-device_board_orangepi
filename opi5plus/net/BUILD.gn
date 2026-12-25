@@ -1,0 +1,9 @@
+import("//build/ohos.gni")
+
+ohos_executable("opi5p_net_tune") {
+  sources = [ "opi5p_net_tune.c" ]
+  part_name = "device_opi5plus"
+  subsystem_name = "device_opi5plus"
+  install_images = [ chipset_base_dir ]
+  install_enable = true
+}

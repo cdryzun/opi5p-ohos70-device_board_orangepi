@@ -1,0 +1,69 @@
+--- a/drivers/android/Kconfig
++++ b/drivers/android/Kconfig
+@@ -66,6 +66,13 @@
+ 	bool "Get binder sender info"
+ 	default y
+ 
++config BINDER_ONEWAY_TF_SENDER_INFO
++	bool "Give sender PID in Async Transactions"
++	depends on ANDROID_BINDER_IPC
++	default y
++	help
++	  Populate sender_pid for TF_ONE_WAY async binder transactions required by OpenHarmony 7.x RenderService.
++
+ endif # if ANDROID
+ 
+ endmenu
+--- a/drivers/android/binder_internal.h
++++ b/drivers/android/binder_internal.h
+@@ -553,6 +553,9 @@
+ 	u64 sender_tokenid;
+ 	u64 first_tokenid;
+ #endif /* CONFIG_ACCESS_TOKENID */
++#ifdef CONFIG_BINDER_ONEWAY_TF_SENDER_INFO
++	pid_t tf_oneway_from;
++#endif
+ };
+ 
+ /**
+--- a/drivers/android/binder.c
++++ b/drivers/android/binder.c
+@@ -3234,11 +3234,17 @@
+ 		t->from_pid = -1;
+ 		t->from_tid = -1;
+ #endif
++#ifdef CONFIG_BINDER_ONEWAY_TF_SENDER_INFO
++		t->tf_oneway_from = 0;
++#endif
+ 	} else {
+ 		t->from = NULL;
+ #ifdef CONFIG_BINDER_TRANSACTION_PROC_BRIEF
+ 		t->from_pid = thread->proc->pid;
+ 		t->from_tid = thread->pid;
++#endif
++#ifdef CONFIG_BINDER_ONEWAY_TF_SENDER_INFO
++		t->tf_oneway_from = thread->proc->pid;
+ #endif
+ 	}
+ 
+@@ -4738,11 +4744,20 @@
+ 			binder_inner_proc_unlock(thread->proc);
+ #endif
+ 		} else {
++#ifdef CONFIG_BINDER_ONEWAY_TF_SENDER_INFO
++			trd->sender_pid = t->tf_oneway_from;
++#ifdef CONFIG_BINDER_SENDER_INFO
++			binder_inner_proc_lock(thread->proc);
++			thread->sender_pid_nr = t->tf_oneway_from;
++			binder_inner_proc_unlock(thread->proc);
++#endif
++#else
+ 			trd->sender_pid = 0;
+ #ifdef CONFIG_BINDER_SENDER_INFO
+ 			binder_inner_proc_lock(thread->proc);
+ 			thread->sender_pid_nr = 0;
+ 			binder_inner_proc_unlock(thread->proc);
++#endif
+ #endif
+ 		}
+ 

@@ -1,0 +1,11 @@
+--- a/drivers/accesstokenid/access_tokenid.c
++++ b/drivers/accesstokenid/access_tokenid.c
+@@ -358,6 +358,8 @@
+ 			ret = access_tokenid_set_permission(file, uarg);
+ 			break;
+ 		default:
++			if (_IOC_TYPE(cmd) == 0x54)
++				return -ENOTTY;
+ 			pr_err("%s: access tokenid cmd error, cmd:%u\n", __func__, cmd);
+ 			ret = -EOPNOTSUPP;
+ 	}
